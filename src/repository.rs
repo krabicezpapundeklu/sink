@@ -23,7 +23,7 @@ trait QueryBuilderExt<'a, DB: Database> {
         T: 'a + Encode<'a, DB> + Type<DB>;
 }
 
-impl<'a, DB: Database> QueryBuilderExt<'a, DB> for QueryBuilder<'a, DB> {
+impl<'a, DB: Database> QueryBuilderExt<'a, DB> for QueryBuilder<DB> {
     fn append_if_is_some<T>(&mut self, sql: &str, value: Option<T>) -> &mut Self
     where
         T: 'a + Encode<'a, DB> + Type<DB>,
