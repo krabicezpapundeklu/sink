@@ -46,6 +46,10 @@
                 "id": 46
             },
             {
+                "name": "STATUS_CHANGED",
+                "id": 93
+            },
+            {
                 "name": "UNHIRED",
                 "id": 47
             },
@@ -95,6 +99,10 @@
             {
                 "name": "SELECTED",
                 "id": 73
+            },
+            {
+                "name": "STATUS_CHANGED",
+                "id": 92
             },
             {
                 "name": "UNHIRED",
@@ -268,6 +276,15 @@
             {
                 "name": "PC_PD_APPROVED_UPDATED",
                 "id": 7
+            }
+        ]
+    },
+    {
+        "name": "STAGING_AREA_APPLICATION",
+        "types": [
+            {
+                "name": "STATUS_CHANGED",
+                "id": 94
             }
         ]
     },
