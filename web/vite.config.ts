@@ -2,6 +2,14 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import type { UserConfig } from 'vite';
 
 const config: UserConfig = {
+	css: {
+		preprocessorOptions: {
+			scss: {
+				silenceDeprecations: ['color-functions', 'global-builtin', 'import'],
+				quietDeps: true
+			}
+		}
+	},
 	build: {
 		minify: 'terser',
 		sourcemap: true,

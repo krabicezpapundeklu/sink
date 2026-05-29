@@ -27,6 +27,7 @@
 	let form: HTMLFormElement;
 	let dateFilter: HTMLInputElement;
 	let selectedDate: string = $state('');
+	let showHelpModal: boolean = $state(false);
 
 	const version = import.meta.env.CARGO_PKG_VERSION;
 
@@ -115,6 +116,12 @@
 <form class="d-flex w-100" onsubmit={search} bind:this={form}>
 	<label class="d-none" for="query">Search</label>
 	<div class="input-group w-25em">
+		<button
+			class="btn btn-outline-secondary help-icon"
+			type="button"
+			title="Search Help"
+			onclick={() => (showHelpModal = !showHelpModal)}
+		>?</button>
 		<input
 			class="form-control"
 			id="query"
@@ -348,3 +355,88 @@
 		>
 	</div>
 </form>
+
+{#if showHelpModal}
+	<div
+		class="modal fade show"
+		tabindex="-1"
+		role="dialog"
+		aria-labelledby="helpModalLabel"
+		aria-hidden="true"
+		onkeydown={(e) => e.key === 'Escape' && (showHelpModal = false)}
+		onclick={(e) => e.target === e.currentTarget && (showHelpModal = false)}
+	>
+		<div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title" id="helpModalLabel">Query Syntax Help</h5>
+					<button
+						type="button"
+						class="btn-close"
+						aria-label="Close"
+						onclick={() => (showHelpModal = false)}
+					></button>
+				</div>
+				<div class="modal-body">
+					<p>The search query is parsed by splitting on whitespace (with support for quoted strings containing spaces). Each token is then interpreted as one of the following expression types:</p>
+
+					<h3 id="idn-filter-by-item-id">1. <code>id:N</code> — Filter by Item ID</h3>
+					<p>Matches a specific item by its database ID.</p>
+					<p><strong>Example:</strong></p>
+					<pre><code>id:42</code></pre>
+
+					<h3 id="event-idn-filter-by-event-id">2. <code>event-id:N</code> — Filter by Event ID</h3>
+					<p>Matches items associated with a specific WS_EVENT ID.</p>
+					<p><strong>Example:</strong></p>
+					<pre><code>event-id:123</code></pre>
+
+					<h3 id="regexpattern-regex-match-on-body">3. <code>regex:PATTERN</code> — Regex Match on Body</h3>
+					<p>Matches items whose body content matches the given regular expression pattern.</p>
+					<p><strong>Example:</strong></p>
+					<pre><code>regex:error|fail</code></pre>
+
+					<h3 id="headervalue-filter-by-header-namevalue">4. <code>HEADER:VALUE</code> — Filter by Header Name/Value</h3>
+					<p>Matches items that have an HTTP header with the given name and a value containing the specified substring.</p>
+					<p><strong>Example:</strong></p>
+					<pre><code>content-type:application/json
+user-agent:curl
+x-custom:some-value</code></pre>
+
+					<h3 id="plain-text-full-text-search-on-body">5. Plain Text — Full-Text Search on Body</h3>
+					<p>Other token is treated as plain text and searches for its presence anywhere in the item body.</p>
+					<p><strong>Example:</strong></p>
+					<pre><code>hello</code></pre>
+
+					<h2 id="quoted-strings">Quoted Strings</h2>
+					<p>Wrap tokens in double quotes to include spaces within a single token.</p>
+					<p><strong>Example:</strong></p>
+					<pre><code>"abc def"
+content-type:"application/json; charset=utf-8"</code></pre>
+					<p>The first example searches for the exact text <code>abc def</code> in the body. The second searches for headers where the value contains <code>application/json; charset=utf-8</code>.</p>
+
+					<h2 id="escaping-quotes">Escaping Quotes</h2>
+					<p>To include a literal double quote <code>"</code> inside a quoted string, escape it by doubling it (<code>""</code>). Each pair of consecutive quotes <code>""</code> produces a single literal <code>"</code> in the token value. A single unescaped <code>"</code> ends the quoted string.</p>
+					<p><strong>Example:</strong></p>
+					<pre><code>"say ""hello world""" → say "hello world"</code></pre>
+					
+					<h2 id="combined-queries">Combined Queries</h2>
+					<p>Multiple expressions are combined with <code>AND</code> logic.</p>
+					<p><strong>Example:</strong></p>
+					<pre><code>id:42 content-type:application/json "error occurred"</code></pre>
+					<p>This matches items where:</p>
+					<ul>
+						<li><code>id = 42</code></li>
+						<li>A header named <code>content-type</code> has a value containing <code>application/json</code></li>
+						<li>The body contains the text <code>error occurred</code></li>
+					</ul>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary" onclick={() => (showHelpModal = false)}>
+						Close
+					</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="modal-backdrop fade show"></div>
+{/if}

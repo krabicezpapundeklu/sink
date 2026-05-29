@@ -36,9 +36,9 @@ $link-color: #0a58ca;
 //@import 'bootstrap/scss/alert';
 //@import 'bootstrap/scss/progress';
 @import 'bootstrap/scss/list-group';
-//@import 'bootstrap/scss/close';
+@import 'bootstrap/scss/close';
 //@import 'bootstrap/scss/toasts';
-//@import 'bootstrap/scss/modal';
+@import 'bootstrap/scss/modal';
 //@import 'bootstrap/scss/tooltip';
 @import 'bootstrap/scss/popover';
 //@import 'bootstrap/scss/carousel';
@@ -94,4 +94,12 @@ $link-color: #0a58ca;
 
 .w-fc {
 	width: fit-content;
+}
+
+.help-icon {
+	width: 2.5em;
+}
+
+.modal.show {
+	display: block;
 }

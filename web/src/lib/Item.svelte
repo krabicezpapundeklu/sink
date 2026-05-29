@@ -12,7 +12,7 @@
 	const tabs = ['body-preview', 'original-body', 'headers'];
 
 	let activeTab = $state(Math.max(0, tabs.indexOf($page.url.searchParams.get('view') ?? '')));
-	let tabBase = `${base}/item/${item.id}?view=`;
+	let tabBase = $derived(`${base}/item/${item.id}?view=`);
 	let tab: HTMLElement;
 
 	let formattedBody: { body: string; language: string } = $derived(formatBody(item));

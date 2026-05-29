@@ -448,6 +448,8 @@ pub mod tests {
     #[case(r#""""""a"b"#, &[r#"""a"#, "b"])]
     #[case(r#""""""#, &[r#"""#])]
     #[case(r#""regex:abc "" def""#, &[r#"regex:abc " def"#])]
+    #[case(r#""abc""def""#, &[r#"abc"def"#])]
+    #[case(r#""say ""hello world""""#, &[r#"say "hello world""#])]
     fn test_tokenize_query(#[case] query: &str, #[case] expected_terms: &[&str]) {
         assert_eq!(tokenize_query(query), expected_terms, "query = {query}");
     }

@@ -35,11 +35,11 @@
 
 	let loading = $state(false);
 
-	let items = $state(data.items.slice(0, BATCH_SIZE));
-	let systems = $state(data.systems);
-	let totalItems = $state(data.totalItems);
-	let hasMoreItems = $state(data.items.length > BATCH_SIZE);
-	let activeItem = $state(data.firstItem);
+	let items = $state<Item[]>([]);
+	let systems = $state<string[]>([]);
+	let totalItems = $state(0);
+	let hasMoreItems = $derived(items.length > BATCH_SIZE);
+	let activeItem = $state<Item | null>(null);
 
 	const loadMore = async () => {
 		loading = true;
