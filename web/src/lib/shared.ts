@@ -1,4 +1,4 @@
-import { base } from '$app/paths';
+import { resolve } from '$app/paths';
 import { error } from '@sveltejs/kit';
 import EVENT_TYPES from '../../../event.types.json';
 import ITEM_TYPES from '../../../item.types.json';
@@ -136,7 +136,7 @@ export async function loadItem(
 	let item = getInitialDataOnce();
 
 	if (!item) {
-		const response = await fetch(`${base}/api/item/${itemId}`);
+		const response = await fetch(`${resolve('/')}api/item/${itemId}`);
 
 		if (!response.ok) {
 			error(500, await response.text());
@@ -150,7 +150,7 @@ export async function loadItem(
 
 export async function loadItems(
 	fetch: (input: RequestInfo) => Promise<Response>,
-	params: URLSearchParams,
+	params: Pick<URLSearchParams, 'size' | 'toString'>,
 	firstItemId?: number,
 	lastItemId?: number,
 	batchSize?: number,
@@ -185,7 +185,7 @@ export async function loadItems(
 			url = '?' + url.substring(1);
 		}
 
-		const response = await fetch(`${base}/api/items${url}`);
+		const response = await fetch(`${resolve('/')}api/items${url}`);
 
 		if (!response.ok) {
 			error(500, await response.text());

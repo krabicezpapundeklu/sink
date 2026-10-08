@@ -1,4 +1,4 @@
-import { BATCH_SIZE, loadItems } from '$lib/shared';
+import { BATCH_SIZE, loadItems } from '#lib/shared.js';
 import type { PageLoad } from './$types';
 
 export const load = (async ({ fetch, url }) => {

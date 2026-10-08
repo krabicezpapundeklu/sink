@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { base } from '$app/paths';
-	import { formatBody, formatNumber, getEntityEventType, itemTypeFromKey } from '$lib/shared';
-	import { page } from '$app/stores';
+	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import { formatBody, formatNumber, getEntityEventType, itemTypeFromKey } from '#lib/shared.js';
 	import copy from 'copy-to-clipboard';
 	import Highlighted from './Highlighted.svelte';
 	import LocalDateTime from './LocalDateTime.svelte';
@@ -11,8 +11,8 @@
 
 	const tabs = ['body-preview', 'original-body', 'headers'];
 
-	let activeTab = $state(Math.max(0, tabs.indexOf($page.url.searchParams.get('view') ?? '')));
-	let tabBase = $derived(`${base}/item/${item.id}?view=`);
+	let activeTab = $state(Math.max(0, tabs.indexOf(page.url.searchParams.get('view') ?? '')));
+	let tabBase = $derived(`${resolve('/item/[id]', { id: `${item.id}` })}?view=`);
 	let tab: HTMLElement;
 
 	let formattedBody: { body: string; language: string } = $derived(formatBody(item));

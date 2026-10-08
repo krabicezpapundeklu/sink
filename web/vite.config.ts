@@ -1,4 +1,6 @@
+import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import type { UserConfig } from 'vite';
 
 const config: UserConfig = {
@@ -23,7 +25,23 @@ const config: UserConfig = {
 		}
 	},
 	envPrefix: 'CARGO_',
-	plugins: [sveltekit()],
+	plugins: [
+		sveltekit({
+			adapter: adapter({
+				fallback: 'index.html'
+			}),
+			compilerOptions: {
+				runes: true
+			},
+			output: {
+				bundleStrategy: 'single'
+			},
+			paths: {
+				base: '/sink'
+			},
+			preprocess: vitePreprocess()
+		})
+	],
 	server: {
 		proxy: {
 			'/sink/api': 'http://127.0.0.1:8080'

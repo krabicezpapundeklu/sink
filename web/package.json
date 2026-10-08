@@ -3,6 +3,9 @@
 	"version": "0.0.1",
 	"private": true,
 	"type": "module",
+	"engines": {
+		"node": ">=22.17"
+	},
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build",
@@ -16,9 +19,9 @@
 	"devDependencies": {
 		"@eslint/compat": "1",
 		"@eslint/js": "9",
-		"@sveltejs/adapter-static": "3",
-		"@sveltejs/kit": "2",
-		"@sveltejs/vite-plugin-svelte": "5",
+		"@sveltejs/adapter-static": "4",
+		"@sveltejs/kit": "3",
+		"@sveltejs/vite-plugin-svelte": "7",
 		"@types/bootstrap": "5",
 		"@typescript-eslint/eslint-plugin": "8",
 		"@typescript-eslint/parser": "8",
@@ -35,12 +38,15 @@
 		"terser": "5",
 		"tslib": "2",
 		"typescript-eslint": "8",
-		"typescript": "5",
-		"vite": "6"
+		"typescript": "6",
+		"vite": "8"
 	},
 	"dependencies": {
 		"@popperjs/core": "2",
 		"bootstrap": "5",
 		"copy-to-clipboard": "3"
+	},
+	"imports": {
+		"#lib/*": "./src/lib/*"
 	}
 }

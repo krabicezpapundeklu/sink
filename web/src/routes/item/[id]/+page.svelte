@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { formatNumber } from '$lib/shared';
-	import Item from '$lib/Item.svelte';
+	import { formatNumber } from '#lib/shared.js';
+	import Item from '#lib/Item.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();

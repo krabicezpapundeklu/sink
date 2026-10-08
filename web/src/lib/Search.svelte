@@ -4,7 +4,7 @@
 	import 'bootstrap/js/dist/collapse';
 	import 'bootstrap/js/dist/dropdown';
 
-	import { ITEM_TYPES, itemTypeFromKey } from '$lib/shared';
+	import { ITEM_TYPES, itemTypeFromKey } from '#lib/shared.js';
 
 	let {
 		query,
@@ -35,6 +35,7 @@
 		let date = dateFilter.valueAsDate;
 
 		if (date) {
+			// eslint-disable-next-line svelte/prefer-svelte-reactivity -- Used only for this local date calculation.
 			const utcDate = new Date(
 				date.getUTCFullYear(),
 				date.getUTCMonth(),
@@ -120,8 +121,8 @@
 			class="btn btn-outline-secondary help-icon"
 			type="button"
 			title="Search Help"
-			onclick={() => (showHelpModal = !showHelpModal)}
-		>?</button>
+			onclick={() => (showHelpModal = !showHelpModal)}>?</button
+		>
 		<input
 			class="form-control"
 			id="query"
@@ -378,7 +379,11 @@
 					></button>
 				</div>
 				<div class="modal-body">
-					<p>The search query is parsed by splitting on whitespace (with support for quoted strings containing spaces). Each token is then interpreted as one of the following expression types:</p>
+					<p>
+						The search query is parsed by splitting on whitespace (with support for quoted strings
+						containing spaces). Each token is then interpreted as one of the following expression
+						types:
+					</p>
 
 					<h3 id="idn-filter-by-item-id">1. <code>id:N</code> — Filter by Item ID</h3>
 					<p>Matches a specific item by its database ID.</p>
@@ -390,35 +395,58 @@
 					<p><strong>Example:</strong></p>
 					<pre><code>event-id:123</code></pre>
 
-					<h3 id="regexpattern-regex-match-on-body">3. <code>regex:PATTERN</code> — Regex Match on Body</h3>
+					<h3 id="regexpattern-regex-match-on-body">
+						3. <code>regex:PATTERN</code> — Regex Match on Body
+					</h3>
 					<p>Matches items whose body content matches the given regular expression pattern.</p>
 					<p><strong>Example:</strong></p>
 					<pre><code>regex:error|fail</code></pre>
 
-					<h3 id="headervalue-filter-by-header-namevalue">4. <code>HEADER:VALUE</code> — Filter by Header Name/Value</h3>
-					<p>Matches items that have an HTTP header with the given name and a value containing the specified substring.</p>
+					<h3 id="headervalue-filter-by-header-namevalue">
+						4. <code>HEADER:VALUE</code> — Filter by Header Name/Value
+					</h3>
+					<p>
+						Matches items that have an HTTP header with the given name and a value containing the
+						specified substring.
+					</p>
 					<p><strong>Example:</strong></p>
-					<pre><code>content-type:application/json
+					<pre><code
+							>content-type:application/json
 user-agent:curl
-x-custom:some-value</code></pre>
+x-custom:some-value</code
+						></pre>
 
 					<h3 id="plain-text-full-text-search-on-body">5. Plain Text — Full-Text Search on Body</h3>
-					<p>Other token is treated as plain text and searches for its presence anywhere in the item body.</p>
+					<p>
+						Other token is treated as plain text and searches for its presence anywhere in the item
+						body.
+					</p>
 					<p><strong>Example:</strong></p>
 					<pre><code>hello</code></pre>
 
 					<h2 id="quoted-strings">Quoted Strings</h2>
 					<p>Wrap tokens in double quotes to include spaces within a single token.</p>
 					<p><strong>Example:</strong></p>
-					<pre><code>"abc def"
-content-type:"application/json; charset=utf-8"</code></pre>
-					<p>The first example searches for the exact text <code>abc def</code> in the body. The second searches for headers where the value contains <code>application/json; charset=utf-8</code>.</p>
+					<pre><code
+							>"abc def"
+content-type:"application/json; charset=utf-8"</code
+						></pre>
+					<p>
+						The first example searches for the exact text <code>abc def</code> in the body. The
+						second searches for headers where the value contains
+						<code>application/json; charset=utf-8</code>.
+					</p>
 
 					<h2 id="escaping-quotes">Escaping Quotes</h2>
-					<p>To include a literal double quote <code>"</code> inside a quoted string, escape it by doubling it (<code>""</code>). Each pair of consecutive quotes <code>""</code> produces a single literal <code>"</code> in the token value. A single unescaped <code>"</code> ends the quoted string.</p>
+					<p>
+						To include a literal double quote <code>"</code> inside a quoted string, escape it by
+						doubling it (<code>""</code>). Each pair of consecutive quotes <code>""</code> produces
+						a single literal <code>"</code> in the token value. A single unescaped <code>"</code> ends
+						the quoted string.
+					</p>
 					<p><strong>Example:</strong></p>
 					<pre><code>"say ""hello world""" → say "hello world"</code></pre>
-					
+
 					<h2 id="combined-queries">Combined Queries</h2>
 					<p>Multiple expressions are combined with <code>AND</code> logic.</p>
 					<p><strong>Example:</strong></p>
@@ -426,7 +454,10 @@ content-type:"application/json; charset=utf-8"</code></pre>
 					<p>This matches items where:</p>
 					<ul>
 						<li><code>id = 42</code></li>
-						<li>A header named <code>content-type</code> has a value containing <code>application/json</code></li>
+						<li>
+							A header named <code>content-type</code> has a value containing
+							<code>application/json</code>
+						</li>
 						<li>The body contains the text <code>error occurred</code></li>
 					</ul>
 				</div>

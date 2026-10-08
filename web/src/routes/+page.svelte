@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { afterNavigate, goto } from '$app/navigation';
-	import { base } from '$app/paths';
+	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 
 	import {
 		BATCH_SIZE,
@@ -10,13 +11,13 @@
 		itemTypeFromKey,
 		loadItem,
 		loadItems
-	} from '$lib/shared';
+	} from '#lib/shared.js';
 
 	import { onMount } from 'svelte';
-	import { page } from '$app/stores';
-	import Item from '$lib/Item.svelte';
-	import LocalDateTime from '$lib/LocalDateTime.svelte';
-	import Search from '$lib/Search.svelte';
+	import Item from '#lib/Item.svelte';
+	import LocalDateTime from '#lib/LocalDateTime.svelte';
+	import Search from '#lib/Search.svelte';
+	import type { Item as ItemData, ItemSummary } from '#lib/model.js';
 	import type { PageData } from './$types';
 
 	const MILLISECONDS_IN_MINUTE = 60 * 1000;
@@ -35,11 +36,11 @@
 
 	let loading = $state(false);
 
-	let items = $state<Item[]>([]);
+	let items = $state<ItemSummary[]>([]);
 	let systems = $state<string[]>([]);
 	let totalItems = $state(0);
 	let hasMoreItems = $derived(items.length > BATCH_SIZE);
-	let activeItem = $state<Item | null>(null);
+	let activeItem = $state<ItemData | null>(null);
 
 	const loadMore = async () => {
 		loading = true;
@@ -49,7 +50,7 @@
 
 		const result = await loadItems(
 			fetch,
-			$page.url.searchParams,
+			page.url.searchParams,
 			firstItemId,
 			lastItemId,
 			BATCH_SIZE + 1
@@ -69,7 +70,7 @@
 	};
 
 	const prefillFilters = () => {
-		const params = $page.url.searchParams;
+		const params = page.url.searchParams;
 
 		query = params.get('query') ?? '';
 		system = (params.get('system') ?? '').split(',').filter((s) => s.length);
@@ -86,10 +87,11 @@
 
 	const refresh = (params: URLSearchParams) => {
 		loading = true;
-		goto(`?${params}${location.hash}`, { keepFocus: true, invalidateAll: true });
+		goto(`?${params}${location.hash}`, { reset: false, refreshAll: true });
 	};
 
 	const search = (data: FormData) => {
+		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- This is a local query-string builder, not reactive state.
 		const params = new URLSearchParams();
 
 		for (const [key, value] of data.entries()) {
@@ -128,7 +130,8 @@
 	};
 
 	const toggleSortBy = () => {
-		const params = $page.url.searchParams;
+		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- This is a local query-string builder, not reactive state.
+		const params = new URLSearchParams(page.url.searchParams.toString());
 
 		if (asc) {
 			params.delete('asc');
@@ -149,7 +152,7 @@
 		systems = data.systems;
 		totalItems = data.totalItems;
 		hasMoreItems = data.items.length > BATCH_SIZE;
-		activeItem = data.firstItem;
+		activeItem = data.firstItem ?? null;
 
 		loading = false;
 	});
@@ -176,7 +179,7 @@
 			const firstItemId =
 				items.length === 0 ? 1 : asc ? items[items.length - 1].id + 1 : items[0].id + 1;
 
-			const result = await loadItems(fetch, $page.url.searchParams, firstItemId);
+			const result = await loadItems(fetch, page.url.searchParams, firstItemId);
 
 			if (asc) {
 				items = items.concat(result.items);
@@ -227,7 +230,7 @@
 								class="list-group-item list-group-item-action"
 								class:active={activeItem && activeItem.id === item.id}
 								data-sveltekit-preload-data="off"
-								href="{base}/item/{item.id}"
+								href={resolve('/item/[id]', { id: `${item.id}` })}
 								onclick={(e) => selectItem(e, item.id)}
 							>
 								<div>
