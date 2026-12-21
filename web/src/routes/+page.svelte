@@ -204,7 +204,7 @@
 		<Search {query} {system} {type} {eventType} {systems} {from} onsearch={search} />
 	</nav>
 	<div class="d-flex flex-fill overflow-hidden">
-		<div class="bg-white border d-flex flex-column me-0 m-2 mw-25em rounded shadow-sm">
+		<div class="bg-white d-flex flex-column me-0 m-2 mw-25em rounded shadow-sm">
 			<div class="align-items-center border-bottom d-flex justify-content-between p-2">
 				<div>{formatNumber(totalItems)} Items</div>
 				<div class="d-flex">

@@ -26,8 +26,51 @@
 
 	let form: HTMLFormElement;
 	let dateFilter: HTMLInputElement;
+	let modalEl: HTMLElement;
 	let selectedDate: string = $state('');
 	let showHelpModal: boolean = $state(false);
+
+	const onModalKeydown = (e: KeyboardEvent) => {
+		if (e.key === 'Escape') {
+			showHelpModal = false;
+			return;
+		}
+
+		if (e.key !== 'Tab') {
+			return;
+		}
+
+		// Trap Tab inside the modal while it is open.
+		const focusables = Array.from(
+			modalEl.querySelectorAll<HTMLElement>(
+				'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+			)
+		);
+		if (focusables.length === 0) {
+			return;
+		}
+
+		const first = focusables[0];
+		const last = focusables[focusables.length - 1];
+
+		if (e.shiftKey && document.activeElement === first) {
+			e.preventDefault();
+			last.focus();
+		} else if (!e.shiftKey && document.activeElement === last) {
+			e.preventDefault();
+			first.focus();
+		}
+	};
+
+	$effect(() => {
+		if (!showHelpModal) {
+			return;
+		}
+
+		modalEl.querySelector<HTMLElement>('button')?.focus();
+
+		return () => document.querySelector<HTMLButtonElement>('button[title="Search Help"]')?.focus();
+	});
 
 	const version = import.meta.env.CARGO_PKG_VERSION;
 
@@ -100,6 +143,56 @@
 		onsearch(data);
 	};
 
+	const handleFilterKeydown = (e: KeyboardEvent) => {
+		if (['ArrowDown', 'ArrowUp', 'Home', 'End'].indexOf(e.key) === -1) {
+			return;
+		}
+
+		const dropdown = (e.target as HTMLElement).closest('.dropdown');
+		const menu = dropdown?.querySelector<HTMLElement>('.dropdown-menu');
+		if (!menu || !dropdown) {
+			return;
+		}
+
+		e.preventDefault();
+		// Bootstrap's delegated keydown handlers run in capture phase on document and
+		// stop arrow keys before they reach the element; take over from here.
+		e.stopPropagation();
+
+		// Open the menu first, otherwise hidden items have no offsetParent.
+		if (!menu.classList.contains('show')) {
+			dropdown.querySelector<HTMLButtonElement>('button[data-bs-toggle="dropdown"]')?.click();
+		}
+
+		const items = Array.from(
+			menu.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')
+		).filter((i) => i.offsetParent !== null);
+
+		if (items.length === 0) {
+			return;
+		}
+
+		const current = items.indexOf(document.activeElement as HTMLInputElement);
+		let next: number;
+
+		if (e.key === 'Home') {
+			next = 0;
+		} else if (e.key === 'End') {
+			next = items.length - 1;
+		} else if (current === -1) {
+			next = e.key === 'ArrowDown' ? 0 : items.length - 1;
+		} else {
+			next = (current + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+		}
+
+		items[next].focus();
+	};
+
+	$effect(() => {
+		window.addEventListener('keydown', handleFilterKeydown, true);
+		return () => window.removeEventListener('keydown', handleFilterKeydown, true);
+	});
+
 	$effect(() => {
 		if (from) {
 			const date = new Date(from.replace(' ', 'T') + 'Z');
@@ -118,10 +211,11 @@
 	<label class="d-none" for="query">Search</label>
 	<div class="input-group w-25em">
 		<button
-			class="btn btn-outline-secondary help-icon"
+			class="btn btn-outline-secondary btn-icon"
 			type="button"
 			title="Search Help"
-			onclick={() => (showHelpModal = !showHelpModal)}>?</button
+			onclick={() => (showHelpModal = !showHelpModal)}
+			><span class="material-symbols-outlined">help</span></button
 		>
 		<input
 			class="form-control"
@@ -132,10 +226,11 @@
 			value={query}
 		/>
 		<button
-			class="btn btn-outline-secondary"
+			class="btn btn-outline-secondary btn-icon"
 			type="button"
 			title="Clear Search"
-			onclick={() => clearFilter('query')}>&#x2715;</button
+			onclick={() => clearFilter('query')}
+			><span class="material-symbols-outlined">close</span></button
 		>
 	</div>
 	<div class="dropdown ms-2">
@@ -162,9 +257,11 @@
 					<legend class="visually-hidden">System</legend>
 					<ul class="list-group">
 						{#each systems as s, i (s)}
-							<li class="border-0 list-group-item list-group-item-action text-nowrap p-1">
+							<li
+								class="align-items-center border-0 d-flex list-group-item list-group-item-action text-nowrap p-1"
+							>
 								<input
-									class="form-check-input m-1"
+									class="visually-hidden"
 									id="system-{i}"
 									name="system"
 									type="checkbox"
@@ -172,6 +269,9 @@
 									bind:group={system}
 									onchange={search}
 								/>
+								<span class="material-symbols-outlined check-icon" aria-hidden="true"
+									>{#if system.includes(s)}check{/if}</span
+								>
 								<label class="form-check-label me-1 stretched-link" for="system-{i}">{s}</label>
 							</li>
 						{/each}
@@ -179,10 +279,11 @@
 				</fieldset>
 			</div>
 			<button
-				class="btn btn-outline-secondary rounded-end"
+				class="btn btn-outline-secondary btn-icon rounded-end"
 				type="button"
 				title="Clear System Filter"
-				onclick={() => clearFilter('system')}>&#x2715;</button
+				onclick={() => clearFilter('system')}
+				><span class="material-symbols-outlined">close</span></button
 			>
 		</div>
 	</div>
@@ -211,9 +312,11 @@
 					<legend class="visually-hidden">Type</legend>
 					<ul class="list-group">
 						{#each ITEM_TYPES as t, i (t)}
-							<li class="border-0 list-group-item list-group-item-action text-nowrap p-1">
+							<li
+								class="align-items-center border-0 d-flex list-group-item list-group-item-action text-nowrap p-1"
+							>
 								<input
-									class="form-check-input m-1"
+									class="visually-hidden"
 									id="type-{i}"
 									name="type"
 									type="checkbox"
@@ -221,6 +324,9 @@
 									bind:group={type}
 									onchange={search}
 								/>
+								<span class="material-symbols-outlined check-icon" aria-hidden="true"
+									>{#if type.includes(t.key)}check{/if}</span
+								>
 								<label class="form-check-label me-1 stretched-link" for="type-{i}">{t.name}</label>
 							</li>
 						{/each}
@@ -228,10 +334,11 @@
 				</fieldset>
 			</div>
 			<button
-				class="btn btn-outline-secondary rounded-end"
+				class="btn btn-outline-secondary btn-icon rounded-end"
 				type="button"
 				title="Clear Type Filter"
-				onclick={() => clearFilter('type', 'eventType')}>&#x2715;</button
+				onclick={() => clearFilter('type', 'eventType')}
+				><span class="material-symbols-outlined">close</span></button
 			>
 		</div>
 	</div>
@@ -281,10 +388,10 @@
 											<ul class="list-group list-group-flush">
 												{#each eventGroup.types as t (t.id)}
 													<li
-														class="border-bottom-0 list-group-item list-group-item-action text-nowrap"
+														class="align-items-center border-bottom-0 d-flex list-group-item list-group-item-action text-nowrap"
 													>
 														<input
-															class="form-check-input me-1"
+															class="visually-hidden"
 															id="eventType-{t.id}"
 															name="eventType"
 															type="checkbox"
@@ -292,6 +399,9 @@
 															bind:group={eventType}
 															onchange={search}
 														/>
+														<span class="material-symbols-outlined check-icon" aria-hidden="true"
+															>{#if eventType.includes(t.id)}check{/if}</span
+														>
 														<label class="form-check-label stretched-link" for="eventType-{t.id}"
 															>{t.id} - {t.name}</label
 														>
@@ -306,44 +416,32 @@
 					</div>
 				</div>
 				<button
-					class="btn btn-outline-secondary rounded-end"
+					class="btn btn-outline-secondary btn-icon rounded-end"
 					type="button"
 					title="Clear Event Type Filter"
-					onclick={() => clearFilter('eventType')}>&#x2715;</button
+					onclick={() => clearFilter('eventType')}
+					><span class="material-symbols-outlined">close</span></button
 				>
 			</div>
 		</div>
 	{/if}
 
-	<div class="ms-2">
-		<div class="btn-group" role="group">
-			<button
-				class="btn btn-outline-secondary dropdown-toggle flat-end"
-				type="button"
-				onclick={() => dateFilter.showPicker()}
-			>
-				<span class="text-nowrap me-1"
-					><b>Date:</b>
-					{selectedDate ? selectedDate : 'All'}
-				</span>
-			</button>
-			<button
-				class="btn btn-outline-secondary rounded-end"
-				type="button"
-				title="Clear Date Filter"
-				onclick={() => clearFilter('from', 'to')}>&#x2715;</button
-			>
-			<label class="visually-hidden" for="date-filter"
-				>Date: {selectedDate ? selectedDate : 'All'}</label
-			>
-			<input
-				class="date-filter"
-				id="date-filter"
-				type="date"
-				bind:this={dateFilter}
-				onchange={search}
-			/>
-		</div>
+	<div class="input-group ms-2 w-auto">
+		<span class="input-group-text"><b>Date:</b></span>
+		<input
+			class="form-control"
+			id="date-filter"
+			type="date"
+			bind:this={dateFilter}
+			onchange={search}
+		/>
+		<button
+			class="btn btn-outline-secondary btn-icon"
+			type="button"
+			title="Clear Date Filter"
+			onclick={() => clearFilter('from', 'to')}
+			><span class="material-symbols-outlined">close</span></button
+		>
 	</div>
 
 	<div class="ms-auto my-auto">
@@ -359,12 +457,13 @@
 
 {#if showHelpModal}
 	<div
-		class="modal fade show"
+		class="ats-modal modal fade show"
 		tabindex="-1"
 		role="dialog"
 		aria-labelledby="helpModalLabel"
 		aria-hidden="true"
-		onkeydown={(e) => e.key === 'Escape' && (showHelpModal = false)}
+		bind:this={modalEl}
+		onkeydown={onModalKeydown}
 		onclick={(e) => e.target === e.currentTarget && (showHelpModal = false)}
 	>
 		<div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
@@ -462,7 +561,11 @@ content-type:"application/json; charset=utf-8"</code
 					</ul>
 				</div>
 				<div class="modal-footer">
-					<button type="button" class="btn btn-secondary" onclick={() => (showHelpModal = false)}>
+					<button
+						type="button"
+						class="btn btn-primary text-uppercase"
+						onclick={() => (showHelpModal = false)}
+					>
 						Close
 					</button>
 				</div>

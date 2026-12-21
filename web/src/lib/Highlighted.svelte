@@ -11,6 +11,6 @@
 	});
 </script>
 
-<pre class="m-0 overflow-hidden p-2 w-fc"><code class="p-0 language-{language}" bind:this={code}
+<pre class="m-0 overflow-hidden p-2"><code class="p-0 language-{language}" bind:this={code}
 		>{body}</code
 	></pre>

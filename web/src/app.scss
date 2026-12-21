@@ -1,11 +1,93 @@
-$badge-border-radius: 0;
+// Fonts (self-hosted, same as ATS)
+@font-face {
+	font-family: 'Nunito Variable';
+	font-style: normal;
+	font-display: swap;
+	font-weight: 200 1000;
+	src: url('/sink/fonts/nunito-latin-wght-normal.woff2') format('woff2-variations');
+	unicode-range:
+		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+		U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+	font-family: 'Nunito';
+	font-style: normal;
+	font-weight: 400;
+	src: url('/sink/fonts/nunito-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+	font-family: 'Material Symbols Outlined';
+	font-style: normal;
+	font-weight: 400;
+	font-display: block;
+	src: url('/sink/fonts/material-symbols-outlined-latin-400-normal.woff2') format('woff2');
+}
+
+.material-symbols-outlined {
+	font-family: 'Material Symbols Outlined';
+	font-weight: normal;
+	font-style: normal;
+	font-size: 24px;
+	line-height: 1;
+	letter-spacing: normal;
+	text-transform: none;
+	display: inline-block;
+	white-space: nowrap;
+	word-wrap: normal;
+	direction: ltr;
+	-webkit-font-feature-settings: 'liga';
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	text-rendering: optimizeLegibility;
+	font-feature-settings: 'liga';
+}
+
+// ATS (MHME) theme variables
+$primary: #0030d2;
+$secondary: #cce0fe;
+$success: #265c1d;
+$info: #4f5c7b;
+$warning: #f2b127;
+$danger: #d80000;
+$light: #e9e7f7;
+$dark: #230939;
+
+$gray-100: #f9f9f9;
+$gray-200: #f2f2f2;
+$gray-300: #e6e7e8;
+$gray-400: #e0e0e0;
+$gray-500: #bdbdbd;
+$gray-600: #737373;
+$gray-700: #616161;
+$gray-800: #424242;
+$gray-900: #212121;
+
+$body-bg: #ffffff;
+$body-color: $gray-900;
+
+$link-color: $primary;
+$link-hover-color: $primary;
+$link-decoration: none;
+$link-hover-decoration: underline;
+
+$font-family-sans-serif: 'Nunito Variable', Nunito, Roboto, Helvetica, Arial, sans-serif;
+$font-family-base: $font-family-sans-serif;
+$font-size-base: 0.875rem;
+
+$border-radius: 2px;
+$border-radius-lg: 2px;
+$border-radius-sm: 0;
+
+$border-color: rgba(0, 0, 0, 0.15);
+
 $input-bg: #ffffff;
 $list-group-action-active-bg: #f5f5f5;
-$list-group-active-bg: #cfe4fa;
+$list-group-active-bg: $secondary;
 $list-group-active-color: 0;
 $list-group-bg: #ffffff;
 $list-group-hover-bg: #f5f5f5;
-$link-color: #0a58ca;
 
 @import 'bootstrap/scss/functions';
 @import 'bootstrap/scss/variables';
@@ -51,20 +133,109 @@ $link-color: #0a58ca;
 
 @import 'prism.css';
 
-:root {
-	--bs-body-bg: #f5f5f5;
-	--bs-border-color: #d0d0d0;
+// Prism code blocks in ATS palette
+code[class*='language-'],
+pre[class*='language-'] {
+	color: #212121;
+	font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
+	text-shadow: none;
+}
+
+pre[class*='language-'] {
+	background-color: #f9f9f9;
+	border-radius: 2px;
+}
+
+code[class*='language-']::-moz-selection,
+pre[class*='language-'] ::-moz-selection,
+code[class*='language-']::selection,
+pre[class*='language-'] ::selection {
+	background: #cce0fe;
+}
+
+.token {
+	&.comment,
+	&.prolog,
+	&.doctype,
+	&.cdata {
+		color: #737373;
+	}
+
+	&.punctuation {
+		color: #616161;
+	}
+
+	&.keyword,
+	&.tag,
+	&.operator,
+	&.rule,
+	&.important,
+	&.atrule {
+		color: #0030d2;
+	}
+
+	&.string,
+	&.char,
+	&.attr-value {
+		color: #265c1d;
+	}
+
+	&.number,
+	&.boolean,
+	&.constant,
+	&.symbol {
+		color: #4f5c7b;
+	}
+
+	&.attr-name,
+	&.class-name,
+	&.property,
+	&.entity {
+		color: #0a1540;
+	}
+
+	&.deleted {
+		color: #d80000;
+	}
+
+	&.inserted {
+		color: #265c1d;
+	}
+}
+
+.ats-modal code {
+	background-color: #f2f2f2;
+	border-radius: 2px;
+	color: #0a1540;
+	padding: 0.125rem 0.25rem;
 }
 
 .btn-outline-secondary {
 	--bs-btn-border-color: var(--bs-border-color);
-	--bs-btn-color: #606060;
+	--bs-btn-color: #212121;
+	--bs-btn-hover-bg: transparent;
+	--bs-btn-hover-color: #212121;
+	--bs-btn-hover-border-color: var(--bs-border-color);
 }
 
-.date-filter {
-	margin-top: 10px;
-	position: absolute;
-	visibility: hidden;
+// No focus glow on buttons (ATS legacy layer sets box-shadow: none)
+.btn:focus-visible {
+	box-shadow: none;
+}
+
+// Dropdown buttons get the same dark border on focus as the Date filter input
+.btn-outline-secondary:focus-visible {
+	background-color: var(--bs-btn-bg);
+	border-color: #0a1540;
+	color: var(--bs-btn-color);
+}
+
+.dropdown-menu {
+	--bs-dropdown-link-hover-bg: rgba(0, 48, 210, 0.2);
+}
+
+.badge.bg-secondary {
+	color: #212121;
 }
 
 .flat-end {
@@ -96,8 +267,127 @@ $link-color: #0a58ca;
 	width: fit-content;
 }
 
-.help-icon {
-	width: 2.5em;
+:root {
+	--bs-box-shadow-sm: 0 0.175rem 0.55rem rgba(0, 0, 0, 0.15);
+}
+
+.form-control:focus {
+	border-color: #0a1540;
+	box-shadow: var(--bs-box-shadow-inset), none;
+}
+
+.form-select:focus {
+	border-color: #0a1540;
+	box-shadow: none;
+}
+
+.form-check-input {
+	border: 1px solid #616161;
+
+	&:focus {
+		border-color: #0a1540;
+		box-shadow: 0 0 0 0.25rem rgba(0, 48, 210, 0.25);
+	}
+}
+
+.btn-sm .material-symbols-outlined {
+	font-size: 1rem;
+}
+
+.check-icon {
+	color: #0030d2;
+	display: inline-block;
+	width: 1.25em;
+}
+
+.ats-modal {
+	.modal-header {
+		border-bottom: 0;
+		padding: 1.5rem 1.5rem 0.5rem 1.5rem;
+	}
+
+	.modal-title {
+		font-size: 1.75rem;
+		font-weight: 400;
+	}
+
+	.modal-body {
+		padding: 1rem 2.5rem 1.5rem 2.5rem;
+
+		h2,
+		h3 {
+			border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+			color: #212121;
+			font-size: 1.125rem;
+			padding-bottom: 0.5rem;
+		}
+	}
+
+	.modal-footer {
+		border-top: 0;
+		justify-content: center;
+		padding: 0.5rem 2.5rem 2rem 2.5rem;
+	}
+}
+
+.btn-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding-left: 0.5rem;
+	padding-right: 0.5rem;
+
+	.material-symbols-outlined {
+		font-size: 18px;
+	}
+}
+
+.nav-underline {
+	--bs-nav-underline-gap: 2rem;
+	--bs-nav-underline-link-active-color: #0a1540;
+
+	.nav-link {
+		color: #737373;
+		font-size: 0.8125rem;
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+	}
+
+	.nav-link.active {
+		font-weight: 400;
+	}
+}
+
+.list-group-item-action:hover {
+	text-decoration: none;
+}
+
+.dropdown-menu .list-group-item:focus-within {
+	background-color: var(--bs-list-group-action-hover-bg);
+}
+
+.list-group-item.active .badge.bg-secondary {
+	border: 1px solid #616161;
+}
+
+// ATS table look (legacy layer overrides in mgs-bootstrap.css)
+.table {
+	--bs-table-hover-bg: #f9f9f9;
+}
+
+.table thead {
+	background-color: #f9f9f9;
+
+	th {
+		background-color: #f9f9f9;
+		border-top-width: 0;
+		border-bottom-color: #f2f2f2;
+		color: #666;
+		font-size: 0.75rem;
+		font-weight: 600;
+		padding: 0.75rem 0.65rem;
+		text-transform: uppercase;
+	}
 }
 
 .modal.show {

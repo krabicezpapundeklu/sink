@@ -31,7 +31,7 @@
 </script>
 
 <div class="d-flex flex-column mh-100 p-2">
-	<div class="bg-white border p-2 rounded shadow-sm">
+	<div class="bg-white rounded p-2 shadow-sm">
 		<span class="fs-3">#{formatNumber(item.eventId ?? item.id)}</span>
 		{#if item.userAgent}
 			<span class="badge bg-secondary">{item.userAgent}</span>
@@ -52,8 +52,8 @@
 			{/if}
 		</div>
 	</div>
-	<div class="bg-white border d-flex flex-column rounded p-2 mt-2 overflow-hidden shadow-sm">
-		<div class="d-flex">
+	<div class="bg-white d-flex flex-column rounded mt-2 overflow-hidden shadow-sm">
+		<div class="d-flex px-2 pt-2">
 			<ul class="d-inline-flex nav nav-underline">
 				<li class="nav-item">
 					<a
@@ -84,12 +84,14 @@
 				</li>
 			</ul>
 			<div class="align-self-center flex-fill">
-				<button class="btn btn-outline-secondary btn-sm float-end" onclick={copyTab}
-					>Copy to Clipboard</button
+				<button
+					class="btn btn-outline-secondary btn-icon btn-sm float-end"
+					title="Copy to Clipboard"
+					onclick={copyTab}><span class="material-symbols-outlined">content_copy</span></button
 				>
 			</div>
 		</div>
-		<div class="bg-white border mt-1 overflow-auto" bind:this={tab}>
+		<div class="bg-white border mt-2 overflow-auto" bind:this={tab}>
 			{#if activeTab === 0}
 				{#key item}
 					<Highlighted body={formattedBody.body} language={formattedBody.language} />
@@ -99,18 +101,18 @@
 					<Highlighted body={item.body} language={formattedBody.language} />
 				{/key}
 			{:else if activeTab === 2}
-				<table class="m-0 table table-sm">
+				<table class="m-0 table table-hover">
 					<thead>
 						<tr>
 							<th scope="col">Name</th>
-							<th class="border-start" scope="col">Value</th>
+							<th scope="col">Value</th>
 						</tr>
 					</thead>
 					<tbody>
 						{#each item.headers as header (header.name)}
 							<tr>
-								<td class="bg-white border-bottom-0 border-top">{header.name}</td>
-								<td class="bg-white border-bottom-0 border-start border-top">{header.value}</td>
+								<td class="border-bottom-0 border-top">{header.name}</td>
+								<td class="border-bottom-0 border-top">{header.value}</td>
 							</tr>
 						{/each}
 					</tbody>

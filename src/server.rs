@@ -63,6 +63,7 @@ impl IntoResponse for AppError {
 #[include = "*.json"]
 #[include = "*.png"]
 #[include = "*.txt"]
+#[include = "*.woff2"]
 #[cfg_attr(debug_assertions, include = "*.map")]
 struct Assets;
 
