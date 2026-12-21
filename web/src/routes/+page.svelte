@@ -203,7 +203,7 @@
 	<nav class="pb-0 p-2">
 		<Search {query} {system} {type} {eventType} {systems} {from} onsearch={search} />
 	</nav>
-	<div class="d-flex flex-fill overflow-hidden">
+	<main class="d-flex flex-fill overflow-hidden">
 		<div class="bg-white d-flex flex-column me-0 m-2 mw-25em rounded shadow-sm">
 			<div class="align-items-center border-bottom d-flex justify-content-between p-2">
 				<div>{formatNumber(totalItems)} Items</div>
@@ -286,5 +286,5 @@
 				</div>
 			</div>
 		{/if}
-	</div>
+	</main>
 </div>

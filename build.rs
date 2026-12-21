@@ -8,6 +8,7 @@ fn main() -> Result<()> {
     println!("cargo:rerun-if-changed=migrations");
     println!("cargo:rerun-if-changed=web/package.json");
     println!("cargo:rerun-if-changed=web/purgecss.js");
+    println!("cargo:rerun-if-changed=web/inline-css.js");
     println!("cargo:rerun-if-changed=web/src");
     println!("cargo:rerun-if-changed=web/static");
     println!("cargo:rerun-if-changed=web/svelte.config.js");

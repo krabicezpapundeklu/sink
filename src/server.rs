@@ -94,6 +94,12 @@ async fn get_asset(uri: Uri) -> impl IntoResponse {
                 content.data,
             )
                 .into_response()
+        } else if path == "favicon.png" || path == "robots.txt" {
+            (
+                [(CACHE_CONTROL, "public, max-age=2592000"), (CONTENT_TYPE, mime)],
+                content.data,
+            )
+                .into_response()
         } else {
             ([(CONTENT_TYPE, mime)], content.data).into_response()
         }

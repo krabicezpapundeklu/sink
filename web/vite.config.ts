@@ -33,9 +33,6 @@ const config: UserConfig = {
 			compilerOptions: {
 				runes: true
 			},
-			output: {
-				bundleStrategy: 'single'
-			},
 			paths: {
 				base: '/sink'
 			},

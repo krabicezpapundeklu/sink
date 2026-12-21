@@ -10,6 +10,6 @@
 	<title>Sink - #{formatNumber(data.eventId ?? data.id)}</title>
 </svelte:head>
 
-<div class="vh-100">
+<main class="vh-100">
 	<Item item={data} preventDefault={false} />
-</div>
+</main>

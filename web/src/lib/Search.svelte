@@ -1,9 +1,6 @@
 <script lang="ts">
 	import EVENT_TYPES from '../../../event.types.json';
 
-	import 'bootstrap/js/dist/collapse';
-	import 'bootstrap/js/dist/dropdown';
-
 	import { ITEM_TYPES, itemTypeFromKey } from '#lib/shared.js';
 
 	let {
@@ -27,8 +24,21 @@
 	let form: HTMLFormElement;
 	let dateFilter: HTMLInputElement;
 	let modalEl: HTMLElement;
-	let selectedDate: string = $state('');
 	let showHelpModal: boolean = $state(false);
+
+	let bootstrapLoaded = false;
+
+	// Bootstrap's dropdown/collapse behavior is only needed once the user interacts with
+	// the filter bar, so keep it out of the initial bundle and load it on first interaction.
+	const loadBootstrap = () => {
+		if (bootstrapLoaded) {
+			return;
+		}
+
+		bootstrapLoaded = true;
+		void import('bootstrap/js/dist/collapse');
+		void import('bootstrap/js/dist/dropdown');
+	};
 
 	const onModalKeydown = (e: KeyboardEvent) => {
 		if (e.key === 'Escape') {
@@ -88,12 +98,9 @@
 				date.getUTCSeconds()
 			);
 
-			selectedDate = date.toLocaleDateString('en-us');
 			data.set('from', utcDate.toISOString().substring(0, 16).replace('T', ' '));
 			utcDate.setDate(utcDate.getDate() + 1);
 			data.set('to', utcDate.toISOString().substring(0, 16).replace('T', ' '));
-		} else {
-			selectedDate = '';
 		}
 	};
 
@@ -196,10 +203,8 @@
 	$effect(() => {
 		if (from) {
 			const date = new Date(from.replace(' ', 'T') + 'Z');
-			selectedDate = date.toLocaleDateString('en-us');
 			dateFilter.value = `${date.getFullYear()}-${('0' + (date.getMonth() + 1)).slice(-2)}-${('0' + date.getDate()).slice(-2)}`;
 		} else {
-			selectedDate = '';
 			dateFilter.value = '';
 		}
 	});
@@ -207,7 +212,13 @@
 	const selectedEventGroups = getSelectedEventGroups();
 </script>
 
-<form class="d-flex w-100" onsubmit={search} bind:this={form}>
+<form
+	class="d-flex w-100"
+	onsubmit={search}
+	onpointerover={loadBootstrap}
+	onfocusin={loadBootstrap}
+	bind:this={form}
+>
 	<label class="d-none" for="query">Search</label>
 	<div class="input-group w-25em">
 		<button
@@ -427,11 +438,12 @@
 	{/if}
 
 	<div class="input-group ms-2 w-auto">
-		<span class="input-group-text"><b>Date:</b></span>
+		<span class="input-group-text" id="date-filter-label"><b>Date:</b></span>
 		<input
 			class="form-control"
 			id="date-filter"
 			type="date"
+			aria-labelledby="date-filter-label"
 			bind:this={dateFilter}
 			onchange={search}
 		/>
